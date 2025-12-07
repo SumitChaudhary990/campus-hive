@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 bg-white dark:bg-gray-700 rounded-full flex items-center justify-center p-3 shadow-lg">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Campus Hive Logo" class="w-10 h-10 object-contain">
+                </div>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white">
+                Welcome Back
+            </h2>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+                Sign in to your Campus Hive account
+            </p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="campus-card p-8">
+            <form method="POST" class="space-y-6">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Email Address
+                    </label>
+                    <div class="relative">
+                        <input type="email" 
+                               id="email" 
+                               name="email" 
+                               required 
+                               class="form-input w-full pl-10" 
+                               placeholder="Enter your email"
+                               autocomplete="email">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
+                            <i data-feather="mail" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Password
+                    </label>
+                    <div class="relative">
+                        <input type="password" 
+                               id="password" 
+                               name="password" 
+                               required 
+                               class="form-input w-full pl-10 pr-10" 
+                               placeholder="Enter your password"
+                               autocomplete="current-password">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
+                            <i data-feather="lock" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                        <button type="button" 
+                                onclick="togglePassword('password')" 
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                            <i data-feather="eye" class="w-5 h-5 text-gray-400 hover:text-gray-600" id="password-toggle"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input type="checkbox" 
+                               id="remember" 
+                               name="remember" 
+                               class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                        <label for="remember" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+                            Remember me
+                        </label>
+                    </div>
+                    <a href="#" class="text-sm text-blue-600 hover:text-blue-500 dark:text-blue-400">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-primary w-full" id="loginBtn">
+                    <span id="loginBtnContent">
+                        <i data-feather="log-in" class="w-4 h-4 mr-2"></i>
+                        Sign In
+                    </span>
+                    <span id="loginBtnLoading" class="hidden">
+                        <div class="spinner inline-block w-4 h-4 mr-2"></div>
+                        Signing In...
+                    </span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white dark:bg-gray-800 text-gray-500">Or continue with</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Login Option -->
+            <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-3 text-center">Or login with QR Code</h3>
+                <p class="text-xs text-gray-600 dark:text-gray-400 mb-3 text-center">Already have an account? Generate a QR code from another device and scan it here.</p>
+
+                <div class="text-center">
+                    <button type="button" onclick="showQRInstructions()" class="inline-flex items-center px-3 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 transition-colors">
+                        <i data-feather="smartphone" class="w-4 h-4 mr-2"></i>
+                        How to use QR Login
+                    </button>
+                </div>
+
+                <!-- QR Instructions Modal -->
+                <div id="qrInstructions" class="hidden mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
+                    <h4 class="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">QR Code Login Instructions:</h4>
+                    <ol class="text-xs text-blue-800 dark:text-blue-200 space-y-1">
+                        <li>1. Log in to Campus Hive on another device (phone, tablet, etc.)</li>
+                        <li>2. Go to your Profile page</li>
+                        <li>3. Click "Generate QR Code" button</li>
+                        <li>4. Scan the QR code or click the link</li>
+                        <li>5. You'll be automatically logged in on this device</li>
+                    </ol>
+                    <div class="mt-2">
+                        <button type="button" onclick="hideQRInstructions()" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Hide instructions</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demo Credentials -->
+            <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">Demo Credentials</h4>
+                <div class="text-xs text-blue-600 dark:text-blue-300 space-y-1">
+
+                    <div>You can register as a new user</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sign Up Link -->
+        <div class="text-center">
+            <p class="text-gray-600 dark:text-gray-400">
+                Don't have an account?
+                <a href="{{ url_for('register') }}" class="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">
+                    Sign up here
+                </a>
+            </p>
+        </div>
+
+        <!-- Back to Home -->
+        <div class="text-center">
+            <a href="{{ url_for('index') }}" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 text-sm flex items-center justify-center">
+                <i data-feather="arrow-left" class="w-4 h-4 mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggle = document.getElementById(inputId + '-toggle');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        toggle.setAttribute('data-feather', 'eye-off');
+    } else {
+        input.type = 'password';
+        toggle.setAttribute('data-feather', 'eye');
+    }
+    feather.replace();
+}
+
+// Add loading animation to login form
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.querySelector('form');
+    const loginBtn = document.getElementById('loginBtn');
+    const btnContent = document.getElementById('loginBtnContent');
+    const btnLoading = document.getElementById('loginBtnLoading');
+
+    if (loginForm && loginBtn) {
+        loginForm.addEventListener('submit', function(e) {
+            // Show loading state
+            loginBtn.disabled = true;
+            btnContent.classList.add('hidden');
+            btnLoading.classList.remove('hidden');
+
+            // Add pulse animation to form
+            loginForm.style.opacity = '0.8';
+            loginForm.style.transform = 'scale(0.98)';
+            loginForm.style.transition = 'all 0.3s ease';
+
+            // If form validation fails, reset button state
+            setTimeout(() => {
+                const inputs = loginForm.querySelectorAll('input[required]');
+                let isValid = true;
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        isValid = false;
+                    }
+                });
+
+                if (!isValid) {
+                    resetLoginButton();
+                }
+            }, 100);
+        });
+    }
+
+    function resetLoginButton() {
+        if (loginBtn && btnContent && btnLoading) {
+            loginBtn.disabled = false;
+            btnContent.classList.remove('hidden');
+            btnLoading.classList.add('hidden');
+            loginForm.style.opacity = '1';
+            loginForm.style.transform = 'scale(1)';
+        }
+    }
+
+    // Reset button state if there are validation errors on page load
+    const flashMessages = document.querySelectorAll('.alert, .flash-message');
+    if (flashMessages.length > 0) {
+        resetLoginButton();
+    }
+});
+
+// QR Instructions functions
+function showQRInstructions() {
+    document.getElementById('qrInstructions').classList.remove('hidden');
+}
+
+function hideQRInstructions() {
+    document.getElementById('qrInstructions').classList.add('hidden');
+}
+</script>
+{% endblock %}

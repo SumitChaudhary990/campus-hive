@@ -1,0 +1,263 @@
+
+{% extends "base.html" %}
+
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Project Showcase</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+                Discover amazing projects created by our community
+            </p>
+        </div>
+        <button data-modal-target="createProjectModal" class="btn-primary mt-4 sm:mt-0">
+            <i data-feather="plus" class="w-4 h-4 mr-2"></i>
+            Share Project
+        </button>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8">
+        <form method="GET" action="{{ url_for('projects') }}" class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search projects..." 
+                       class="form-input w-full">
+            </div>
+            <div class="sm:w-48">
+                <select name="tech" class="form-input w-full">
+                    <option value="">All Technologies</option>
+                    {% for tech in technologies %}
+                    <option value="{{ tech }}" {{ 'selected' if request.args.get('tech') == tech }}>{{ tech }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">
+                <i data-feather="search" class="w-4 h-4 mr-2"></i>
+                Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for project in projects %}
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+            <!-- Project Image -->
+            {% if project.image_path %}
+            <div class="aspect-video bg-gray-200 dark:bg-gray-700">
+                <img src="{{ url_for('uploaded_file', filename=project.image_filename) }}" 
+                     alt="{{ project.title }}" 
+                     class="w-full h-full object-cover">
+            </div>
+            {% else %}
+            <div class="aspect-video bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                <i data-feather="code" class="w-16 h-16 text-white"></i>
+            </div>
+            {% endif %}
+
+            <div class="p-6">
+                <!-- Project Title -->
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                    <a href="{{ url_for('view_project', project_id=project.id) }}" class="hover:text-blue-600 dark:hover:text-blue-400">
+                        {{ project.title }}
+                    </a>
+                </h3>
+
+                <!-- Project Description -->
+                <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">
+                    {{ project.description }}
+                </p>
+
+                <!-- Technologies -->
+                {% if project.technologies %}
+                <div class="flex flex-wrap gap-2 mb-4">
+                    {% for tech in project.technologies.split(',')[:3] %}
+                    <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-xs font-medium">
+                        {{ tech.strip() }}
+                    </span>
+                    {% endfor %}
+                    {% if project.technologies.split(',')|length > 3 %}
+                    <span class="px-2 py-1 bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 rounded-full text-xs">
+                        +{{ project.technologies.split(',')|length - 3 }} more
+                    </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Project Stats and Actions -->
+                <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <div class="flex items-center space-x-4">
+                        <span class="flex items-center">
+                            <i data-feather="heart" class="w-4 h-4 mr-1"></i>
+                            {{ project.likes }}
+                        </span>
+                        <span class="flex items-center">
+                            <i data-feather="eye" class="w-4 h-4 mr-1"></i>
+                            {{ project.views }}
+                        </span>
+                        <span class="flex items-center">
+                            <i data-feather="message-circle" class="w-4 h-4 mr-1"></i>
+                            {{ project.comments|length }}
+                        </span>
+                    </div>
+                    {% if session.role == 'admin' %}
+                    <form method="POST" action="{{ url_for('delete_project', project_id=project.id) }}" class="inline"
+                          onsubmit="return confirm('Are you sure you want to delete this project?')">
+                        <button type="submit" class="text-red-600 hover:text-red-700 p-1">
+                            <i data-feather="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                
+                <!-- Author & Date -->
+                <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-xs font-medium">{{ project.author.full_name[0].upper() }}</span>
+                        </div>
+                        <span>{{ project.author.full_name }}</span>
+                    </div>
+                    <span>{{ format_datetime(project.created_at) }}</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-2 mt-4">
+                    <a href="{{ url_for('view_project', project_id=project.id) }}" class="btn-primary flex-1 text-center">
+                        View Details
+                    </a>
+                    {% if project.github_url %}
+                    <a href="{{ project.github_url }}" target="_blank" rel="noopener" class="btn-secondary">
+                        <i data-feather="github" class="w-4 h-4"></i>
+                    </a>
+                    {% endif %}
+                    {% if project.live_demo_url %}
+                    <a href="{{ project.live_demo_url }}" target="_blank" rel="noopener" class="btn-secondary">
+                        <i data-feather="external-link" class="w-4 h-4"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Empty State -->
+    {% if not projects %}
+    <div class="text-center py-16">
+        <div class="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i data-feather="code" class="w-12 h-12 text-gray-400"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            {% if query %}No projects found{% else %}No projects yet{% endif %}
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">
+            {% if query %}
+                Try adjusting your search criteria or browse all projects.
+            {% else %}
+                Be the first to share an amazing project with the community.
+            {% endif %}
+        </p>
+        {% if query %}
+        <a href="{{ url_for('projects') }}" class="btn-primary">
+            <i data-feather="refresh-cw" class="w-4 h-4 mr-2"></i>
+            Show All Projects
+        </a>
+        {% else %}
+        <button data-modal-target="createProjectModal" class="btn-primary">
+            <i data-feather="plus" class="w-4 h-4 mr-2"></i>
+            Share First Project
+        </button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Create Project Modal -->
+<div id="createProjectModal" class="modal-overlay hidden">
+    <div class="modal-content max-w-2xl">
+        <form method="POST" action="{{ url_for('create_project') }}" enctype="multipart/form-data">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Share Your Project</h3>
+                    <button type="button" data-modal-close class="text-gray-400 hover:text-gray-600">
+                        <i data-feather="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Project Title -->
+                    <div>
+                        <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Project Title *
+                        </label>
+                        <input type="text" id="title" name="title" required class="form-input" 
+                               placeholder="Enter your project title">
+                    </div>
+                    
+                    <!-- Project Description -->
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Description *
+                        </label>
+                        <textarea id="description" name="description" rows="4" required class="form-input" 
+                                  placeholder="Describe your project, its features, and what makes it special"></textarea>
+                    </div>
+                    
+                    <!-- Technologies Used -->
+                    <div>
+                        <label for="technologies" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Technologies Used
+                        </label>
+                        <input type="text" id="technologies" name="technologies" class="form-input" 
+                               placeholder="React, Node.js, MongoDB (comma-separated)">
+                    </div>
+                    
+                    <!-- Project Image -->
+                    <div>
+                        <label for="image" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Project Image
+                        </label>
+                        <input type="file" id="image" name="image" accept="image/*" class="form-input">
+                    </div>
+                    
+                    <!-- GitHub Repository -->
+                    <div>
+                        <label for="github_url" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            GitHub Repository
+                        </label>
+                        <input type="url" id="github_url" name="github_url" class="form-input" 
+                               placeholder="https://github.com/username/repository">
+                    </div>
+                    
+                    <!-- Live Demo URL -->
+                    <div>
+                        <label for="live_demo_url" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Live Demo URL
+                        </label>
+                        <input type="url" id="live_demo_url" name="live_demo_url" class="form-input" 
+                               placeholder="https://yourproject.com or deployed link">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3 px-6 py-4 bg-gray-50 dark:bg-gray-700 rounded-b-lg">
+                <button type="button" data-modal-close class="btn-secondary">Cancel</button>
+                <button type="submit" class="btn-primary">
+                    <i data-feather="upload" class="w-4 h-4 mr-2"></i>
+                    Share Project
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    feather.replace();
+</script>
+{% endblock %}

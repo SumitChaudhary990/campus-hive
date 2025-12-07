@@ -1,0 +1,171 @@
+
+{% extends "base.html" %}
+
+{% block title %}Help Center{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Help Center</h1>
+        <p class="text-xl text-gray-600 dark:text-gray-400">Find answers to common questions and get help with Campus Hive</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-8">
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i data-feather="search" class="w-5 h-5 text-gray-400"></i>
+            </div>
+            <input type="text" placeholder="Search help articles..." class="form-input pl-10 w-full" id="helpSearch">
+        </div>
+    </div>
+
+    <!-- FAQ Categories -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        <div class="campus-card p-6 hover:shadow-lg transition-shadow">
+            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mb-4">
+                <i data-feather="user" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Getting Started</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">Learn how to set up your account and navigate Campus Hive</p>
+            <button onclick="showCategory('getting-started')" class="text-blue-600 hover:text-blue-700 font-medium">
+                View Articles <i data-feather="arrow-right" class="w-4 h-4 inline ml-1"></i>
+            </button>
+        </div>
+
+        <div class="campus-card p-6 hover:shadow-lg transition-shadow">
+            <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mb-4">
+                <i data-feather="book" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Materials & Downloads</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">How to upload, download, and manage study materials</p>
+            <button onclick="showCategory('materials')" class="text-blue-600 hover:text-blue-700 font-medium">
+                View Articles <i data-feather="arrow-right" class="w-4 h-4 inline ml-1"></i>
+            </button>
+        </div>
+
+        <div class="campus-card p-6 hover:shadow-lg transition-shadow">
+            <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center mb-4">
+                <i data-feather="message-circle" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Forum & Discussions</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">Participate in discussions and get help from the community</p>
+            <button onclick="showCategory('forum')" class="text-blue-600 hover:text-blue-700 font-medium">
+                View Articles <i data-feather="arrow-right" class="w-4 h-4 inline ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- FAQ Content -->
+    <div id="faq-content" class="space-y-6">
+        <!-- Getting Started -->
+        <div id="getting-started" class="faq-category hidden">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Getting Started</h2>
+            <div class="space-y-4">
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">How do I create an account?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Click on "Register" in the top navigation, fill out the form with your details, and choose your role (Student or Teacher). After registration, you can log in with your credentials.</p>
+                </div>
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">What's the difference between Student and Teacher accounts?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Teachers can upload materials, create announcements, and manage events. Students can download materials, participate in forums, and view announcements but cannot create them.</p>
+                </div>
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">How do I navigate the dashboard?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">The dashboard shows recent activities, materials, announcements, and quick access to all features. Use the navigation menu to access different sections like Materials, Forum, Calendar, and Projects.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Materials -->
+        <div id="materials" class="faq-category hidden">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Materials & Downloads</h2>
+            <div class="space-y-4">
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">What file types can I upload?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">You can upload PDF, DOC, DOCX, PPT, PPTX, TXT, and image files (JPG, PNG, GIF). Maximum file size is 16MB per file.</p>
+                </div>
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">How do I organize my materials?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">When uploading materials, specify the subject, semester, and add relevant tags. This helps other users find your materials through search and filters.</p>
+                </div>
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Can I download materials on mobile?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Yes! Campus Hive is fully responsive and works on mobile devices. You can browse and download materials from any device.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forum -->
+        <div id="forum" class="faq-category hidden">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Forum & Discussions</h2>
+            <div class="space-y-4">
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">How do I create a forum post?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Go to the Forum section, click "Create New Post", fill in the title and content, select a category, and add relevant tags. Your post will be visible to all users.</p>
+                </div>
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Can I edit my posts after publishing?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Currently, posts cannot be edited after publishing. Please review your content carefully before posting. Contact an admin if you need to make changes.</p>
+                </div>
+                <div class="campus-card p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">How does the like/dislike system work?</h3>
+                    <p class="text-gray-600 dark:text-gray-400">You can like or dislike posts and replies to show your agreement or disagreement. This helps highlight the most helpful content in discussions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Support -->
+    <div class="mt-12 text-center campus-card p-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Still need help?</h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">Can't find what you're looking for? Our support team is here to help.</p>
+        <a href="{{ url_for('contact_us') }}" class="btn-primary">
+            <i data-feather="mail" class="w-4 h-4 mr-2"></i>
+            Contact Support
+        </a>
+    </div>
+</div>
+
+<script>
+function showCategory(categoryId) {
+    // Hide all categories
+    document.querySelectorAll('.faq-category').forEach(cat => {
+        cat.classList.add('hidden');
+    });
+    
+    // Show selected category
+    document.getElementById(categoryId).classList.remove('hidden');
+    
+    // Scroll to content
+    document.getElementById('faq-content').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Search functionality
+document.getElementById('helpSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const articles = document.querySelectorAll('.campus-card h3, .campus-card p');
+    
+    articles.forEach(article => {
+        const parent = article.closest('.campus-card');
+        if (article.textContent.toLowerCase().includes(searchTerm) || searchTerm === '') {
+            parent.style.display = 'block';
+        } else {
+            parent.style.display = 'none';
+        }
+    });
+    
+    if (searchTerm) {
+        document.querySelectorAll('.faq-category').forEach(cat => {
+            cat.classList.remove('hidden');
+        });
+    }
+});
+
+// Initialize Feather icons
+if (typeof feather !== 'undefined') {
+    feather.replace();
+}
+</script>
+{% endblock %}

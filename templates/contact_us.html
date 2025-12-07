@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Contact Us</h1>
+        <p class="text-xl text-gray-600 dark:text-gray-400">Get in touch with our support team</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Contact Form -->
+        <div class="campus-card p-8">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Send us a message</h2>
+            <form id="contactForm" class="space-y-6">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                    <input type="text" id="name" name="name" required class="form-input w-full">
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
+                    <input type="email" id="email" name="email" required class="form-input w-full">
+                </div>
+                
+                <div>
+                    <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject</label>
+                    <select id="subject" name="subject" required class="form-input w-full">
+                        <option value="">Select a subject</option>
+                        <option value="technical">Technical Support</option>
+                        <option value="account">Account Issues</option>
+                        <option value="feature">Feature Request</option>
+                        <option value="bug">Bug Report</option>
+                        <option value="general">General Inquiry</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Priority</label>
+                    <select id="priority" name="priority" required class="form-input w-full">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                    <textarea id="message" name="message" rows="6" required placeholder="Please describe your issue or question in detail..." class="form-input w-full"></textarea>
+                </div>
+                
+                <button type="submit" class="btn-primary w-full">
+                    <i data-feather="send" class="w-4 h-4 mr-2"></i>
+                    Send Message
+                </button>
+            </form>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="space-y-8">
+            <!-- Contact Methods -->
+            <div class="campus-card p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Get in Touch</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i data-feather="mail" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">Email</p>
+                            <p class="text-gray-600 dark:text-gray-400">support@campushive.edu</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i data-feather="phone" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">Phone</p>
+                            <p class="text-gray-600 dark:text-gray-400">+977 97455344XX</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i data-feather="map-pin" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">Office</p>
+                            <p class="text-gray-600 dark:text-gray-400">Patandhoka <br> Kathmandu, Nepal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Hours -->
+            <div class="campus-card p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Support Hours</h3>
+                <div class="space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">Sunday - Friday</span>
+                        <span class="text-gray-900 dark:text-white">8:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 dark:text-gray-400">Saturday</span>
+                        <span class="text-gray-900 dark:text-white">Closed</span>
+                    </div>
+                </div>
+                <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <p class="text-sm text-blue-700 dark:text-blue-300">
+                        <i data-feather="info" class="w-4 h-4 inline mr-1"></i>
+                        Emergency technical issues are handled 24/7
+                    </p>
+                </div>
+            </div>
+
+            <!-- FAQ Link -->
+            <div class="campus-card p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Before You Contact Us</h3>
+                <p class="text-gray-600 dark:text-gray-400 mb-4">Check our FAQ section for quick answers to common questions.</p>
+                <a href="{{ url_for('help_center') }}" class="btn-secondary">
+                    <i data-feather="help-circle" class="w-4 h-4 mr-2"></i>
+                    Visit Help Center
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Simulate form submission
+    const button = this.querySelector('button[type="submit"]');
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<i data-feather="loader" class="w-4 h-4 mr-2 animate-spin"></i>Sending...';
+    button.disabled = true;
+    
+    // Simulate API call
+    setTimeout(() => {
+        if (window.campusHive) {
+            window.campusHive.showNotification('Message sent successfully! We\'ll get back to you within 24 hours.', 'success');
+        } else {
+            alert('Message sent successfully! We\'ll get back to you within 24 hours.');
+        }
+        
+        // Reset form
+        this.reset();
+        button.innerHTML = originalText;
+        button.disabled = false;
+        
+        // Re-initialize Feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    }, 2000);
+});
+
+// Initialize Feather icons
+if (typeof feather !== 'undefined') {
+    feather.replace();
+}
+</script>
+{% endblock %}

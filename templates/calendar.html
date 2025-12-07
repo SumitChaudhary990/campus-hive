@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+
+{% block title %}Event Calendar{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Event Calendar</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+                Stay organized with upcoming events, exams, and important dates
+            </p>
+        </div>
+        {% if session.role in ['teacher', 'admin'] %}
+        <div class="mt-4 lg:mt-0">
+            <button data-modal-target="createEventModal" class="btn-primary">
+                <i data-feather="calendar-plus" class="w-4 h-4 mr-2"></i>
+                Add Event
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Calendar Navigation and Filters -->
+    <div class="campus-card p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+            <!-- Calendar Navigation -->
+            <div class="flex items-center space-x-4">
+                <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    <i data-feather="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <h2 id="currentMonth" class="text-xl font-semibold text-gray-900 dark:text-white min-w-40 text-center">
+                    <!-- Will be populated by JavaScript -->
+                </h2>
+                <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    <i data-feather="chevron-right" class="w-5 h-5"></i>
+                </button>
+                <button onclick="goToToday()" class="px-3 py-1 text-sm bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors">
+                    Today
+                </button>
+            </div>
+            
+            <!-- View Toggle -->
+            <div class="flex space-x-2">
+                <button onclick="setView('month')" id="monthViewBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg transition-colors">
+                    Month
+                </button>
+                <button onclick="setView('list')" id="listViewBtn" class="px-4 py-2 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 rounded-lg transition-colors">
+                    List
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar View -->
+    <div id="monthView" class="calendar-view">
+        <!-- Calendar Grid -->
+        <div class="campus-card overflow-hidden">
+            <!-- Calendar Header -->
+            <div class="grid grid-cols-7 bg-gray-50 dark:bg-gray-800">
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Sun</div>
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Mon</div>
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Tue</div>
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Wed</div>
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Thu</div>
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Fri</div>
+                <div class="p-4 text-center font-medium text-gray-900 dark:text-white">Sat</div>
+            </div>
+            
+            <!-- Calendar Body -->
+            <div id="calendarGrid" class="grid grid-cols-7">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- List View -->
+    <div id="listView" class="calendar-view hidden">
+        <div class="space-y-6">
+            <!-- Upcoming Events -->
+            <div class="campus-card p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Upcoming Events</h3>
+                <div id="upcomingEvents" class="space-y-4">
+                    {% if events %}
+                    {% for event in events %}
+                    <div class="flex items-start space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex flex-col items-center justify-center">
+                                <span class="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                                    {{ event.event_date.strftime('%b') }}
+                                </span>
+                                <span class="text-lg font-bold text-blue-600 dark:text-blue-400">
+                                    {{ event.event_date.strftime('%d') }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-1">
+                                        {{ event.title }}
+                                    </h4>
+                                    {% if event.description %}
+                                    <p class="text-gray-600 dark:text-gray-400 mb-2">
+                                        {{ event.description }}
+                                    </p>
+                                    {% endif %}
+                                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                        <span class="flex items-center">
+                                            <i data-feather="clock" class="w-4 h-4 mr-1"></i>
+                                            {{ event.event_date.strftime('%I:%M %p') }}
+                                        </span>
+                                        {% if event.location %}
+                                        <span class="flex items-center">
+                                            <i data-feather="map-pin" class="w-4 h-4 mr-1"></i>
+                                            {{ event.location }}
+                                        </span>
+                                        {% endif %}
+                                        <span class="flex items-center">
+                                            <i data-feather="user" class="w-4 h-4 mr-1"></i>
+                                            {{ event.author.full_name }}
+                                        </span>
+                                        {% if event.category %}
+                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-xs font-medium">
+                                            {{ event.category.title() }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Event Actions -->
+                                <div class="flex items-center space-x-2">
+                                    {% if session.role in ['admin', 'teacher'] %}
+                                    <form method="POST" action="{{ url_for('delete_event', event_id=event.id) }}" class="inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this event?')">
+                                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm inline-flex items-center">
+                                            <i data-feather="trash-2" class="w-3 h-3 mr-1"></i>
+                                            Delete
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i data-feather="calendar" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No upcoming events</h4>
+                        <p class="text-gray-600 dark:text-gray-400">Events will appear here when they are scheduled.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Event Modal -->
+{% if session.role in ['teacher', 'admin'] %}
+<div id="createEventModal" class="modal-overlay hidden">
+    <div class="modal-content max-w-2xl">
+        <form method="POST" action="{{ url_for('create_event') }}">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Add New Event</h3>
+                    <button type="button" data-modal-close class="text-gray-400 hover:text-gray-600">
+                        <i data-feather="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Title -->
+                    <div>
+                        <label for="event_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Event Title <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               id="event_title" 
+                               name="title" 
+                               required 
+                               class="form-input w-full" 
+                               placeholder="Enter event title">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Date and Time -->
+                        <div>
+                            <label for="event_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Date & Time <span class="text-red-500">*</span>
+                            </label>
+                            <input type="datetime-local" 
+                                   id="event_date" 
+                                   name="event_date" 
+                                   required 
+                                   class="form-input w-full">
+                        </div>
+                        
+                        <!-- Category -->
+                        <div>
+                            <label for="event_category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Category
+                            </label>
+                            <select id="event_category" name="category" class="form-input w-full">
+                                <option value="general">General</option>
+                                <option value="academic">Academic</option>
+                                <option value="exam">Exam</option>
+                                <option value="deadline">Deadline</option>
+                                <option value="meeting">Meeting</option>
+                                <option value="workshop">Workshop</option>
+                                <option value="seminar">Seminar</option>
+                                <option value="social">Social</option>
+                                <option value="sports">Sports</option>
+                                <option value="cultural">Cultural</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Location -->
+                    <div>
+                        <label for="event_location" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Location
+                        </label>
+                        <input type="text" 
+                               id="event_location" 
+                               name="location" 
+                               class="form-input w-full" 
+                               placeholder="e.g., Main Auditorium, Room 201, Online">
+                    </div>
+                    
+                    <!-- Description -->
+                    <div>
+                        <label for="event_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Description
+                        </label>
+                        <textarea id="event_description" 
+                                  name="description" 
+                                  rows="4" 
+                                  class="form-input w-full" 
+                                  placeholder="Provide additional details about the event..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-700 px-6 py-4 flex justify-end space-x-3">
+                <button type="button" data-modal-close class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-primary">
+                    <i data-feather="calendar-plus" class="w-4 h-4 mr-2"></i>
+                    Create Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Event Detail Modal -->
+<div id="eventDetailModal" class="modal-overlay hidden">
+    <div class="modal-content max-w-lg">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 id="eventDetailTitle" class="text-lg font-semibold text-gray-900 dark:text-white"></h3>
+                <button type="button" data-modal-close class="text-gray-400 hover:text-gray-600">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="eventDetailContent">
+                <!-- Event details will be populated by JavaScript -->
+            </div>
+            
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="addToCalendar(window.currentEventId)" class="btn-primary">
+                    <i data-feather="download" class="w-4 h-4 mr-2"></i>
+                    Add to Calendar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Calendar functionality
+let currentDate = new Date();
+let currentView = 'month';
+let events = {{ events_json|tojson|safe }};
+
+// Initialize calendar
+document.addEventListener('DOMContentLoaded', function() {
+    updateCalendar();
+});
+
+function changeMonth(direction) {
+    currentDate.setMonth(currentDate.getMonth() + direction);
+    updateCalendar();
+}
+
+function goToToday() {
+    currentDate = new Date();
+    updateCalendar();
+}
+
+function setView(view) {
+    currentView = view;
+    
+    // Update button states
+    document.getElementById('monthViewBtn').className = view === 'month' ? 
+        'px-4 py-2 bg-blue-600 text-white rounded-lg transition-colors' :
+        'px-4 py-2 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 rounded-lg transition-colors';
+    
+    document.getElementById('listViewBtn').className = view === 'list' ? 
+        'px-4 py-2 bg-blue-600 text-white rounded-lg transition-colors' :
+        'px-4 py-2 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 rounded-lg transition-colors';
+    
+    // Show/hide views
+    document.getElementById('monthView').classList.toggle('hidden', view !== 'month');
+    document.getElementById('listView').classList.toggle('hidden', view !== 'list');
+}
+
+function updateCalendar() {
+    // Update month/year display
+    const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+    
+    document.getElementById('currentMonth').textContent = 
+        `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+    
+    // Generate calendar grid
+    generateCalendarGrid();
+}
+
+function generateCalendarGrid() {
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    
+    const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+    const startDate = new Date(firstDay);
+    startDate.setDate(startDate.getDate() - firstDay.getDay());
+    
+    const today = new Date();
+    
+    // Generate 6 weeks of days
+    for (let week = 0; week < 6; week++) {
+        for (let day = 0; day < 7; day++) {
+            const cellDate = new Date(startDate);
+            cellDate.setDate(startDate.getDate() + (week * 7) + day);
+            
+            const cell = document.createElement('div');
+            cell.className = 'min-h-32 p-2 border-r border-b border-gray-200 dark:border-gray-700';
+            
+            // Determine if this date is in current month
+            const isCurrentMonth = cellDate.getMonth() === currentDate.getMonth();
+            const isToday = cellDate.toDateString() === today.toDateString();
+            
+            // Date number
+            const dateNumber = document.createElement('div');
+            dateNumber.className = `text-sm font-medium mb-1 ${
+                isCurrentMonth ? 'text-gray-900 dark:text-white' : 'text-gray-400'
+            } ${isToday ? 'bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center' : ''}`;
+            dateNumber.textContent = cellDate.getDate();
+            
+            cell.appendChild(dateNumber);
+            
+            // Add events for this date
+            const dayEvents = getEventsForDate(cellDate);
+            dayEvents.forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = 'text-xs p-1 mb-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors';
+                eventElement.textContent = event.title;
+                eventElement.onclick = () => showEventDetail(event);
+                cell.appendChild(eventElement);
+            });
+            
+            grid.appendChild(cell);
+        }
+    }
+}
+
+function getEventsForDate(date) {
+    const dateStr = date.toISOString().split('T')[0];
+    return events.filter(event => {
+        const eventDate = new Date(event.event_date);
+        return eventDate.toISOString().split('T')[0] === dateStr;
+    });
+}
+
+function showEventDetail(event) {
+    window.currentEventId = event.id;
+    
+    document.getElementById('eventDetailTitle').textContent = event.title;
+    
+    const eventDate = new Date(event.event_date);
+    const content = `
+        <div class="space-y-4">
+            <div class="flex items-center space-x-2 text-gray-600 dark:text-gray-400">
+                <i data-feather="calendar" class="w-4 h-4"></i>
+                <span>${eventDate.toLocaleDateString()}</span>
+            </div>
+            <div class="flex items-center space-x-2 text-gray-600 dark:text-gray-400">
+                <i data-feather="clock" class="w-4 h-4"></i>
+                <span>${eventDate.toLocaleTimeString()}</span>
+            </div>
+            ${event.location ? `
+                <div class="flex items-center space-x-2 text-gray-600 dark:text-gray-400">
+                    <i data-feather="map-pin" class="w-4 h-4"></i>
+                    <span>${event.location}</span>
+                </div>
+            ` : ''}
+            ${event.description ? `
+                <div class="text-gray-700 dark:text-gray-300 mt-4">
+                    <p>${event.description}</p>
+                </div>
+            ` : ''}
+            ${event.category ? `
+                <div class="mt-4">
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-sm font-medium">
+                        ${event.category.charAt(0).toUpperCase() + event.category.slice(1)}
+                    </span>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    
+    document.getElementById('eventDetailContent').innerHTML = content;
+    
+    // Replace feather icons
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+    
+    // Show modal
+    document.getElementById('eventDetailModal').classList.remove('hidden');
+}
+
+function addToCalendar(eventId) {
+    const event = events.find(e => e.id === eventId);
+    if (!event) return;
+    
+    const eventDate = new Date(event.event_date);
+    const endDate = new Date(eventDate.getTime() + (60 * 60 * 1000)); // 1 hour later
+    
+    // Format dates for calendar download
+    const formatDate = (date) => {
+        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    };
+    
+    const calendarData = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Campus Hive//Campus Hive//EN',
+        'BEGIN:VEVENT',
+        `UID:${event.id}@campushive.local`,
+        `DTSTART:${formatDate(eventDate)}`,
+        `DTEND:${formatDate(endDate)}`,
+        `SUMMARY:${event.title}`,
+        event.description ? `DESCRIPTION:${event.description}` : '',
+        event.location ? `LOCATION:${event.location}` : '',
+        'END:VEVENT',
+        'END:VCALENDAR'
+    ].filter(line => line).join('\r\n');
+    
+    // Create and download file
+    const blob = new Blob([calendarData], { type: 'text/calendar' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    if (window.campusHive) {
+        window.campusHive.showNotification('Event added to calendar!', 'success');
+    }
+}
+
+// Set minimum datetime for event creation to current time
+document.getElementById('event_date').min = new Date().toISOString().slice(0, 16);
+</script>
+{% endblock %}

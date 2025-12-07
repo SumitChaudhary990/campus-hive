@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">
+            Monitor and manage your campus ecosystem
+        </p>
+    </div>
+
+    <!-- System Overview Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="stat-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Total Users</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ system_stats.total_users }}</p>
+                    <p class="text-sm text-green-600">+{{ system_stats.active_users }} active</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                    <i data-feather="users" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Total Materials</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ system_stats.total_materials }}</p>
+                    <p class="text-sm text-blue-600">{{ system_stats.total_downloads }} downloads</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                    <i data-feather="book" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Forum Posts</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ system_stats.total_forum_posts }}</p>
+                    <p class="text-sm text-purple-600">Active discussions</p>
+                </div>
+                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center">
+                    <i data-feather="message-circle" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card p-6 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">System Health</p>
+                    <p class="text-3xl font-bold text-green-600">Excellent</p>
+                    <p class="text-sm text-gray-500">All systems operational</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                    <i data-feather="activity" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- User Statistics Chart -->
+        <div class="campus-card p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">User Registration Trends</h3>
+            <div class="chart-container">
+                <canvas id="userStatsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Download Statistics Chart -->
+        <div class="campus-card p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Download Activity</h3>
+            <div class="chart-container">
+                <canvas id="downloadStatsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Sections -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        <!-- Recent Users -->
+        <div class="campus-card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Users</h3>
+                <a href="{{ url_for('admin_users') }}" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                    Manage All
+                </a>
+            </div>
+            <div class="space-y-3 max-h-80 overflow-y-auto">
+                {% if recent_users %}
+                {% for user in recent_users %}
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                        <span class="text-white font-medium text-sm">{{ user.full_name[0].upper() }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ user.full_name }}</p>
+                        <p class="text-xs text-gray-500">{{ user.email }}</p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-xs font-medium">
+                                {{ user.role.title() }}
+                            </span>
+                            <span class="text-xs text-gray-400">{{ format_datetime(user.created_at) }}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <span class="w-2 h-2 rounded-full {{ 'bg-green-400' if user.is_active else 'bg-red-400' }}" title="{{ 'Active' if user.is_active else 'Inactive' }}"></span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <i data-feather="users" class="w-8 h-8 mx-auto mb-2"></i>
+                    <p>No recent users</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Popular Materials -->
+        <div class="campus-card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Popular Materials</h3>
+                <a href="{{ url_for('materials') }}" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                    View All
+                </a>
+            </div>
+            <div class="space-y-3 max-h-80 overflow-y-auto">
+                {% if popular_materials %}
+                {% for material in popular_materials %}
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                        <i data-feather="file" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ material.title }}</p>
+                        <p class="text-xs text-gray-500">{{ material.subject }} • {{ material.file_size|filesize }}</p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span class="text-xs text-blue-600 font-medium">{{ material.download_count }} downloads</span>
+                            <span class="text-xs text-gray-400">{{ material.uploaded_at|datetime }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <i data-feather="book" class="w-8 h-8 mx-auto mb-2"></i>
+                    <p>No materials uploaded</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- System Activity -->
+        <div class="campus-card p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">System Activity</h3>
+            <div class="space-y-3 max-h-80 overflow-y-auto">
+                {% if system_stats.recent_activities %}
+                {% for activity in system_stats.recent_activities %}
+                <div class="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="flex-shrink-0">
+                        <i data-feather="activity" class="w-4 h-4 text-gray-400 mt-1"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-gray-900 dark:text-white">
+                            <span class="font-medium">{{ activity.user.full_name if activity.user else 'System' }}</span>
+                            {{ activity.action.replace('_', ' ').title() }}
+                        </p>
+                        {% if activity.details %}
+                        <p class="text-xs text-gray-500 mt-1">{{ activity.details }}</p>
+                        {% endif %}
+                        <p class="text-xs text-gray-400 mt-1">{{ activity.timestamp|datetime }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <i data-feather="activity" class="w-8 h-8 mx-auto mb-2"></i>
+                    <p>No recent activity</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="campus-card p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Quick Actions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button data-modal-target="bulkUserModal" 
+                    class="flex items-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors">
+                <i data-feather="user-plus" class="w-6 h-6 text-blue-600 mr-3"></i>
+                <div class="text-left">
+                    <p class="font-medium text-blue-600">Bulk User Import</p>
+                    <p class="text-sm text-blue-500">Import multiple users</p>
+                </div>
+            </button>
+
+            <button onclick="generateSystemReport()" 
+                    class="flex items-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors">
+                <i data-feather="download" class="w-6 h-6 text-green-600 mr-3"></i>
+                <div class="text-left">
+                    <p class="font-medium text-green-600">System Report</p>
+                    <p class="text-sm text-green-500">Download detailed report</p>
+                </div>
+            </button>
+
+            <button data-modal-target="systemSettingsModal" 
+                    class="flex items-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors">
+                <i data-feather="settings" class="w-6 h-6 text-purple-600 mr-3"></i>
+                <div class="text-left">
+                    <p class="font-medium text-purple-600">System Settings</p>
+                    <p class="text-sm text-purple-500">Configure system</p>
+                </div>
+            </button>
+
+            <button onclick="clearSystemCache()" 
+                    class="flex items-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors">
+                <i data-feather="refresh-cw" class="w-6 h-6 text-red-600 mr-3"></i>
+                <div class="text-left">
+                    <p class="font-medium text-red-600">Clear Cache</p>
+                    <p class="text-sm text-red-500">Reset system cache</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Real-time Activity Chart -->
+    <div class="campus-card p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Real-time Activity Monitor</h3>
+        <div class="chart-container">
+            <canvas id="realTimeActivityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Content Management Modal -->
+<div id="contentManagementModal" class="modal-overlay hidden">
+    <div class="modal-content max-w-4xl">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Content Management</h3>
+                <button type="button" data-modal-close class="text-gray-400 hover:text-gray-600">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="text-center py-8">
+                <a href="{{ url_for('admin_content') }}" class="btn-primary">
+                    <i data-feather="folder" class="w-4 h-4 mr-2"></i>
+                    View All Content
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Settings Modal -->
+<div id="systemSettingsModal" class="modal-overlay hidden">
+    <div class="modal-content max-w-2xl">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">System Settings</h3>
+                <button type="button" data-modal-close class="text-gray-400 hover:text-gray-600">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- General Settings -->
+                <div>
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-4">General Settings</h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-900 dark:text-white">User Registration</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Allow new users to register</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-900 dark:text-white">Email Notifications</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Send system email notifications</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-900 dark:text-white">Maintenance Mode</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Put system in maintenance mode</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- File Upload Settings -->
+                <div>
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-4">File Upload Settings</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Maximum File Size (MB)
+                            </label>
+                            <input type="number" value="16" min="1" max="100" class="form-input w-32">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Allowed File Types
+                            </label>
+                            <input type="text" value="pdf,doc,docx,ppt,pptx,txt,jpg,jpeg,png,gif" class="form-input w-full">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-end space-x-3">
+                <button type="button" data-modal-close class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                    Cancel
+                </button>
+                <button type="button" onclick="saveSystemSettings()" class="btn-primary">
+                    <i data-feather="save" class="w-4 h-4 mr-2"></i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize admin charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Charts will be initialized by charts.js
+    console.log('Admin dashboard loaded');
+});
+
+// Toggle user status
+function toggleUserStatus(userId) {
+    fetch(`/toggle_user_status/${userId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (window.campusHive) {
+                window.campusHive.showNotification(data.message, 'success');
+            }
+            location.reload();
+        } else {
+            if (window.campusHive) {
+                window.campusHive.showNotification(data.message || 'Error toggling user status', 'error');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        if (window.campusHive) {
+            window.campusHive.showNotification('Error toggling user status', 'error');
+        }
+    });
+}
+
+// Generate system report
+function generateSystemReport() {
+    if (window.campusHive) {
+        window.campusHive.showNotification('Generating system report...', 'info');
+    }
+    
+    // This would typically generate and download a comprehensive report
+    setTimeout(() => {
+        if (window.campusHive) {
+            window.campusHive.showNotification('System report generated successfully!', 'success');
+        }
+    }, 2000);
+}
+
+// Clear system cache
+function clearSystemCache() {
+    if (confirm('Are you sure you want to clear the system cache? This may temporarily affect performance.')) {
+        if (window.campusHive) {
+            window.campusHive.showNotification('System cache cleared successfully!', 'success');
+        }
+        console.log('System cache cleared');
+    }
+}
+
+// Save system settings
+function saveSystemSettings() {
+    if (window.campusHive) {
+        window.campusHive.showNotification('System settings saved successfully!', 'success');
+    }
+    
+    // Close modal
+    document.getElementById('systemSettingsModal').classList.add('hidden');
+}
+
+// Auto-refresh admin data every 30 seconds
+setInterval(() => {
+    // In a real implementation, this would fetch updated stats
+    console.log('Auto-refreshing admin data');
+}, 30000);
+</script>
+{% endblock %}

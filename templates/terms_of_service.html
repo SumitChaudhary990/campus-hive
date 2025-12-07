@@ -1,0 +1,197 @@
+
+{% extends "base.html" %}
+
+{% block title %}Terms of Service{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Terms of Service</h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400">Last updated: June 14, 2025</p>
+    </div>
+
+    <div class="campus-card p-8 space-y-8">
+        <!-- Acceptance -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">1. Acceptance of Terms</h2>
+            <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+                By accessing and using Campus Hive ("the Service"), you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
+            </p>
+        </section>
+
+        <!-- Description of Service -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">2. Description of Service</h2>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">Campus Hive is an educational platform that provides:</p>
+            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-2">
+                <li>Study material sharing and downloading capabilities</li>
+                <li>Discussion forums for academic collaboration</li>
+                <li>Project showcase and collaboration tools</li>
+                <li>Announcement and event management</li>
+                <li>Academic calendar functionality</li>
+            </ul>
+        </section>
+
+        <!-- User Accounts -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">3. User Accounts and Registration</h2>
+            <div class="space-y-4">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Account Creation</h3>
+                <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-2">
+                    <li>You must provide accurate and complete information during registration</li>
+                    <li>You are responsible for maintaining the confidentiality of your account credentials</li>
+                    <li>You must be at least 13 years old to create an account</li>
+                    <li>One person may not create multiple accounts</li>
+                </ul>
+
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Account Responsibilities</h3>
+                <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-2">
+                    <li>You are responsible for all activities that occur under your account</li>
+                    <li>You must notify us immediately of any unauthorized use of your account</li>
+                    <li>We reserve the right to suspend or terminate accounts for violations of these terms</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- User Conduct -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">4. Acceptable Use Policy</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                    <h3 class="text-lg font-semibold text-green-900 dark:text-green-100 mb-3">✓ Permitted Uses</h3>
+                    <ul class="text-green-800 dark:text-green-200 text-sm space-y-1">
+                        <li>• Educational content sharing</li>
+                        <li>• Academic discussions</li>
+                        <li>• Collaborative learning</li>
+                        <li>• Project showcasing</li>
+                        <li>• Professional networking</li>
+                    </ul>
+                </div>
+                
+                <div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                    <h3 class="text-lg font-semibold text-red-900 dark:text-red-100 mb-3">✗ Prohibited Uses</h3>
+                    <ul class="text-red-800 dark:text-red-200 text-sm space-y-1">
+                        <li>• Harassment or bullying</li>
+                        <li>• Copyright infringement</li>
+                        <li>• Spam or malicious content</li>
+                        <li>• Commercial activities</li>
+                        <li>• Illegal or harmful activities</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Policy -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">5. Content Policy</h2>
+            
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">User-Generated Content</h3>
+            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-2 mb-6">
+                <li>You retain ownership of content you create and upload</li>
+                <li>You grant us a license to use, display, and distribute your content on the platform</li>
+                <li>You are responsible for ensuring you have rights to upload content</li>
+                <li>We reserve the right to remove content that violates our policies</li>
+            </ul>
+
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Intellectual Property</h3>
+            <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-2">
+                <li>Respect copyright and intellectual property rights</li>
+                <li>Only upload content you own or have permission to share</li>
+                <li>Report copyright violations to our support team</li>
+                <li>We will respond to valid DMCA takedown requests</li>
+            </ul>
+        </section>
+
+        <!-- Privacy -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">6. Privacy</h2>
+            <p class="text-gray-600 dark:text-gray-400">
+                Your privacy is important to us. Please review our <a href="{{ url_for('privacy_policy') }}" class="text-blue-600 hover:text-blue-700 underline">Privacy Policy</a>, which also governs your use of the Service, to understand our practices.
+            </p>
+        </section>
+
+        <!-- Service Availability -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">7. Service Availability</h2>
+            <div class="space-y-4">
+                <p class="text-gray-600 dark:text-gray-400">We strive to provide reliable service, but cannot guarantee:</p>
+                <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-2">
+                    <li>Uninterrupted or error-free operation</li>
+                    <li>That the service will meet your specific requirements</li>
+                    <li>That all content will be preserved indefinitely</li>
+                </ul>
+                
+                <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                    <p class="text-yellow-800 dark:text-yellow-200">
+                        <i data-feather="alert-triangle" class="w-4 h-4 inline mr-2"></i>
+                        We recommend keeping backups of important materials and data.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Limitation of Liability -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">8. Limitation of Liability</h2>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">
+                Campus Hive and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses.
+            </p>
+            <p class="text-gray-600 dark:text-gray-400">
+                Our total liability to you for any claim arising from or relating to this agreement shall not exceed the amount you paid us to use the service.
+            </p>
+        </section>
+
+        <!-- Termination -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">9. Termination</h2>
+            <div class="space-y-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">By You</h3>
+                <p class="text-gray-600 dark:text-gray-400">You may terminate your account at any time by contacting our support team.</p>
+                
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">By Us</h3>
+                <p class="text-gray-600 dark:text-gray-400">We may suspend or terminate your account for:</p>
+                <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>Violation of these terms</li>
+                    <li>Fraudulent or illegal activity</li>
+                    <li>Extended periods of inactivity</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Changes to Terms -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">10. Changes to Terms</h2>
+            <p class="text-gray-600 dark:text-gray-400">
+                We reserve the right to modify these terms at any time. We will notify users of significant changes via email or platform notifications. Continued use of the service after changes constitutes acceptance of the new terms.
+            </p>
+        </section>
+
+        <!-- Governing Law -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">11. Governing Law</h2>
+            <p class="text-gray-600 dark:text-gray-400">
+                These terms shall be governed by and construed in accordance with the laws of [Your Jurisdiction], without regard to its conflict of law provisions.
+            </p>
+        </section>
+
+        <!-- Contact Information -->
+        <section>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">12. Contact Information</h2>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">For questions about these Terms of Service, please contact us:</p>
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                <p class="text-gray-900 dark:text-white"><strong>Email:</strong> anantakadel1234@gmail.com</p>
+                <p class="text-gray-900 dark:text-white"><strong>Address:</strong> PatanDhoka, Kathmandu, Nepal</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+// Initialize Feather icons
+if (typeof feather !== 'undefined') {
+    feather.replace();
+}
+</script>
+{% endblock %}

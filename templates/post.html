@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Back Navigation -->
+    <div class="mb-6">
+        <a href="{{ url_for('forum') }}" class="inline-flex items-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+            <i data-feather="arrow-left" class="w-4 h-4 mr-2"></i>
+            Back to Forum
+        </a>
+    </div>
+
+    <!-- Main Post -->
+    <div class="campus-card p-8 mb-8">
+        <!-- Post Header -->
+        <div class="flex items-start justify-between mb-6">
+            <div class="flex items-start space-x-4">
+                <!-- User Avatar -->
+                <div class="flex-shrink-0">
+                    <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                        <span class="text-white font-medium text-lg">{{ post.author.full_name[0].upper() }}</span>
+                    </div>
+                </div>
+
+                <!-- Post Meta -->
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                        {{ post.title }}
+                    </h1>
+                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                        <span class="flex items-center">
+                            <i data-feather="user" class="w-4 h-4 mr-1"></i>
+                            {{ post.author.full_name }}
+                        </span>
+                        <span class="flex items-center">
+                            <i data-feather="calendar" class="w-4 h-4 mr-1"></i>
+                            {{ post.created_at|datetime }}
+                        </span>
+                        {% if post.updated_at != post.created_at %}
+                        <span class="flex items-center text-orange-600">
+                            <i data-feather="edit" class="w-4 h-4 mr-1"></i>
+                            Edited {{ post.updated_at|datetime }}
+                        </span>
+                        {% endif %}
+                        {% if post.category %}
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-xs font-medium">
+                            {{ post.category.title() }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post Actions -->
+            {% if session.role == 'admin' or session.user_id == post.user_id %}
+            <div class="flex items-center space-x-2">
+                <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" title="Edit post">
+                    <i data-feather="edit" class="w-5 h-5"></i>
+                </button>
+                <button class="text-gray-400 hover:text-red-600" title="Delete post">
+                    <i data-feather="trash-2" class="w-5 h-5"></i>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Post Content -->
+        <div class="prose prose-lg max-w-none dark:prose-invert mb-6">
+            <div class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ post.content }}</div>
+        </div>
+
+        <!-- Tags -->
+        {% if post.tags %}
+        <div class="flex flex-wrap gap-2 mb-6">
+            {% for tag in post.tags.split(',') %}
+            {% if tag.strip() %}
+            <span class="tag">{{ tag.strip() }}</span>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Post Interactions -->
+        <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div class="flex items-center space-x-6">
+                <button class="flex items-center space-x-2 text-gray-500 hover:text-green-600 transition-colors" 
+                        onclick="likePost({{ post.id }})">
+                    <i data-feather="thumbs-up" class="w-5 h-5"></i>
+                    <span id="postLikes{{ post.id }}">{{ post.likes }}</span>
+                    <span class="text-sm">Like</span>
+                </button>
+                <button class="flex items-center space-x-2 text-gray-500 hover:text-red-600 transition-colors" 
+                        onclick="toggleLike({{ post.id }}, 'dislike')">
+                    <i data-feather="thumbs-down" class="w-5 h-5"></i>
+                    <span>{{ post.dislikes }}</span>
+                    <span class="text-sm">Dislike</span>
+                </button>
+                <span class="flex items-center space-x-2 text-gray-500">
+                    <i data-feather="message-circle" class="w-5 h-5"></i>
+                    <span>{{ replies|length }}</span>
+                    <span class="text-sm">{{ 'Reply' if replies|length == 1 else 'Replies' }}</span>
+                </span>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="sharePost()" class="text-gray-500 hover:text-blue-600 transition-colors" title="Share post">
+                    <i data-feather="share-2" class="w-5 h-5"></i>
+                </button>
+                <button onclick="bookmarkPost()" class="text-gray-500 hover:text-yellow-600 transition-colors" title="Bookmark post">
+                    <i data-feather="bookmark" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reply Form -->
+    <div class="campus-card p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Join the Discussion</h3>
+        <form method="POST" action="{{ url_for('reply_post') }}">
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            <div class="mb-4">
+                <textarea name="content" 
+                          required 
+                          rows="4" 
+                          class="form-input w-full" 
+                          placeholder="Share your thoughts..."></textarea>
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="btn-primary">
+                    <i data-feather="send" class="w-4 h-4 mr-2"></i>
+                    Post Reply
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Replies -->
+    {% if replies %}
+    <div class="space-y-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Replies ({{ replies|length }})
+        </h3>
+
+        {% for reply in replies %}
+        <div class="campus-card p-6 ml-8">
+            <div class="flex items-start space-x-4">
+                <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center">
+                    <span class="text-white font-semibold">{{ reply.author.full_name[0].upper() }}</span>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <h4 class="font-semibold text-gray-900 dark:text-white">{{ reply.author.full_name }}</h4>
+                        <span class="text-sm text-gray-500">@{{ reply.author.username }}</span>
+                        <span class="text-sm text-gray-500">{{ format_datetime(reply.created_at) }}</span>
+                    </div>
+                    <div class="prose prose-sm dark:prose-invert mb-4">
+                        <p>{{ reply.content }}</p>
+                    </div>
+                    <div class="flex items-center space-x-6 text-sm text-gray-500">
+                        <button class="flex items-center space-x-1 hover:text-green-600 transition-colors" 
+                                onclick="likeReply({{ reply.id }})">
+                            <i data-feather="thumbs-up" class="w-4 h-4"></i>
+                            <span id="replyLikes{{ reply.id }}">{{ reply.likes }}</span>
+                        </button>
+                        <button class="flex items-center space-x-1 hover:text-red-600 transition-colors" 
+                                onclick="toggleReplyLike({{ reply.id }}, 'dislike')">
+                            <i data-feather="thumbs-down" class="w-4 h-4"></i>
+                            <span>{{ reply.dislikes }}</span>
+                        </button>
+                        <button class="text-blue-600 hover:text-blue-700 transition-colors" 
+                                onclick="replyToReply('{{ reply.author.username }}')">
+                            Reply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+        <i data-feather="message-circle" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+        <p>No replies yet. Be the first to join the discussion!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Like/Dislike functionality for posts
+function toggleLike(postId, action) {
+    // This would typically make an AJAX request to toggle likes/dislikes
+    console.log(`Toggling ${action} for post ${postId}`);
+
+    if (window.campusHive) {
+        window.campusHive.showNotification(
+            `${action.charAt(0).toUpperCase() + action.slice(1)} functionality coming soon!`, 
+            'info'
+        );
+    }
+}
+
+// Like/Dislike functionality for replies
+function toggleReplyLike(replyId, action) {
+    console.log(`Toggling ${action} for reply ${replyId}`);
+
+    if (window.campusHive) {
+        window.campusHive.showNotification(
+            `${action.charAt(0).toUpperCase() + action.slice(1)} functionality coming soon!`, 
+            'info'
+        );
+    }
+}
+
+// Share post functionality
+function sharePost() {
+    const url = window.location.href;
+    const title = document.title;
+
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            url: url
+        }).catch(console.error);
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+            if (window.campusHive) {
+                window.campusHive.showNotification('Link copied to clipboard!', 'success');
+            }
+        }).catch(() => {
+            if (window.campusHive) {
+                window.campusHive.showNotification('Failed to copy link', 'error');
+            }
+        });
+    }
+}
+
+// Bookmark post functionality
+function bookmarkPost() {
+    if (window.campusHive) {
+        window.campusHive.showNotification('Bookmark functionality coming soon!', 'info');
+    }
+}
+
+// Reply to specific reply
+function replyToReply(userName) {
+    const textarea = document.querySelector('textarea[name="content"]');
+    const currentValue = textarea.value;
+    const mention = `@${userName} `;
+
+    if (!currentValue.includes(mention)) {
+        textarea.value = mention + currentValue;
+        textarea.focus();
+        textarea.setSelectionRange(mention.length, mention.length);
+    } else {
+        textarea.focus();
+    }
+}
+
+// Auto-expand textarea
+document.querySelector('textarea[name="content"]').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = (this.scrollHeight) + 'px';
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl/Cmd + Enter to submit reply
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const form = document.querySelector('form');
+        if (form && document.activeElement.tagName === 'TEXTAREA') {
+            form.submit();
+        }
+    }
+});
+</script>
+{% endblock %}

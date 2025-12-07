@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Announcements</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+                Stay updated with the latest campus news and important information
+            </p>
+        </div>
+        {% if session.role in ['teacher', 'admin'] %}
+        <div class="mt-4 lg:mt-0">
+            <button data-modal-target="createAnnouncementModal" class="btn-primary">
+                <i data-feather="megaphone" class="w-4 h-4 mr-2"></i>
+                New Announcement
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Filters -->
+    <div class="campus-card p-6 mb-8">
+        <form method="GET" class="space-y-4 lg:space-y-0 lg:flex lg:items-end lg:space-x-4">
+            <!-- Category Filter -->
+            <div class="flex-1">
+                <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Filter by Category
+                </label>
+                <select id="category" name="category" class="form-input w-full">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {{ 'selected' if request.args.get('category') == category }}>
+                        {{ category.title() }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Quick Filters -->
+            <div class="flex space-x-2">
+                <a href="{{ url_for('announcements') }}" 
+                   class="px-4 py-2 {{ 'bg-blue-600 text-white' if not request.args.get('category') else 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }} rounded-lg transition-colors">
+                    All
+                </a>
+                <a href="{{ url_for('announcements', category='urgent') }}" 
+                   class="px-4 py-2 {{ 'bg-red-600 text-white' if request.args.get('category') == 'urgent' else 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }} rounded-lg transition-colors">
+                    Urgent
+                </a>
+                <a href="{{ url_for('announcements', category='exam') }}" 
+                   class="px-4 py-2 {{ 'bg-yellow-600 text-white' if request.args.get('category') == 'exam' else 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }} rounded-lg transition-colors">
+                    Exams
+                </a>
+                <a href="{{ url_for('announcements', category='event') }}" 
+                   class="px-4 py-2 {{ 'bg-green-600 text-white' if request.args.get('category') == 'event' else 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300' }} rounded-lg transition-colors">
+                    Events
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Announcements List -->
+    <div class="announcements-list space-y-6">
+        {% if announcements %}
+        {% for announcement in announcements %}
+        <div class="campus-card p-6 {{ 'border-l-4 border-red-500' if announcement.priority == 'urgent' else 'border-l-4 border-yellow-500' if announcement.priority == 'high' else '' }}">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <!-- Announcement Header -->
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                                    {{ announcement.title }}
+                                </h3>
+                                {% if announcement.priority != 'normal' %}
+                                <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' if announcement.priority == 'urgent' else 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200' if announcement.priority == 'high' else 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300' }}">
+                                    {{ announcement.priority.upper() }}
+                                </span>
+                                {% endif %}
+                                {% if announcement.category %}
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-sm font-medium">
+                                    {{ announcement.category.title() }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Author and Date -->
+                            <div class="flex items-center space-x-4 text-sm text-gray-500 mb-4">
+                                <span class="flex items-center">
+                                    <i data-feather="user" class="w-4 h-4 mr-1"></i>
+                                    {{ announcement.author.full_name }}
+                                </span>
+                                <span class="flex items-center">
+                                    <i data-feather="calendar" class="w-4 h-4 mr-1"></i>
+                                    {{ announcement.created_at|datetime }}
+                                </span>
+                                {% if announcement.expires_at %}
+                                <span class="flex items-center text-orange-600">
+                                    <i data-feather="clock" class="w-4 h-4 mr-1"></i>
+                                    Expires {{ announcement.expires_at|datetime }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        {% if session.role == 'admin' %}
+                        <div class="flex items-center space-x-2">
+                            <form method="POST" action="{{ url_for('delete_announcement', announcement_id=announcement.id) }}" class="inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this announcement?')">
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm inline-flex items-center">
+                                    <i data-feather="trash-2" class="w-3 h-3 mr-1"></i>
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="prose prose-lg max-w-none dark:prose-invert">
+                        <div class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ announcement.content }}</div>
+                    </div>
+                    
+                    <!-- Footer Actions -->
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-4">
+                            <button onclick="shareAnnouncement({{ announcement.id }})" 
+                                    class="flex items-center space-x-2 text-gray-500 hover:text-blue-600 transition-colors">
+                                <i data-feather="share-2" class="w-4 h-4"></i>
+                                <span class="text-sm">Share</span>
+                            </button>
+                            <button onclick="bookmarkAnnouncement({{ announcement.id }})" 
+                                    class="flex items-center space-x-2 text-gray-500 hover:text-yellow-600 transition-colors">
+                                <i data-feather="bookmark" class="w-4 h-4"></i>
+                                <span class="text-sm">Bookmark</span>
+                            </button>
+                        </div>
+                        
+                        <div class="text-sm text-gray-400">
+                            <span>Announcement #{{ announcement.id }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16">
+            <div class="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-feather="megaphone" class="w-12 h-12 text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                {% if request.args.get('category') %}No announcements in this category{% else %}No announcements yet{% endif %}
+            </h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">
+                {% if request.args.get('category') %}
+                    Try browsing other categories or check back later.
+                {% else %}
+                    Stay tuned for important updates and announcements from your campus.
+                {% endif %}
+            </p>
+            {% if request.args.get('category') %}
+            <a href="{{ url_for('announcements') }}" class="btn-primary">
+                <i data-feather="refresh-cw" class="w-4 h-4 mr-2"></i>
+                Show All Announcements
+            </a>
+            {% elif session.role in ['teacher', 'admin'] %}
+            <button data-modal-target="createAnnouncementModal" class="btn-primary">
+                <i data-feather="megaphone" class="w-4 h-4 mr-2"></i>
+                Create First Announcement
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Create Announcement Modal -->
+{% if session.role in ['teacher', 'admin'] %}
+<div id="createAnnouncementModal" class="modal-overlay hidden">
+    <div class="modal-content max-w-2xl">
+        <form method="POST" action="{{ url_for('create_announcement') }}">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Create Announcement</h3>
+                    <button type="button" data-modal-close class="text-gray-400 hover:text-gray-600">
+                        <i data-feather="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Title -->
+                    <div>
+                        <label for="announcement_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Title <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               id="announcement_title" 
+                               name="title" 
+                               required 
+                               class="form-input w-full" 
+                               placeholder="Enter announcement title">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Category -->
+                        <div>
+                            <label for="announcement_category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Category
+                            </label>
+                            <select id="announcement_category" name="category" class="form-input w-full">
+                                <option value="general">General</option>
+                                <option value="academic">Academic</option>
+                                <option value="event">Event</option>
+                                <option value="exam">Exam</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="deadline">Deadline</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Priority -->
+                        <div>
+                            <label for="announcement_priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Priority
+                            </label>
+                            <select id="announcement_priority" name="priority" class="form-input w-full">
+                                <option value="normal">Normal</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div>
+                        <label for="announcement_content" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Content <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="announcement_content" 
+                                  name="content" 
+                                  required 
+                                  rows="8" 
+                                  class="form-input w-full" 
+                                  placeholder="Write your announcement content..."></textarea>
+                    </div>
+                    
+                    <!-- Expiry Date (Optional) -->
+                    <div>
+                        <label for="expires_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Expires At (Optional)
+                        </label>
+                        <input type="datetime-local" 
+                               id="expires_at" 
+                               name="expires_at" 
+                               class="form-input w-full">
+                        <p class="mt-1 text-xs text-gray-500">
+                            Leave empty if this announcement doesn't expire
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-50 dark:bg-gray-700 px-6 py-4 flex justify-end space-x-3">
+                <button type="button" data-modal-close class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-primary">
+                    <i data-feather="megaphone" class="w-4 h-4 mr-2"></i>
+                    Publish Announcement
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-submit form on category change
+document.getElementById('category').addEventListener('change', function() {
+    this.form.submit();
+});
+
+// Share announcement functionality
+function shareAnnouncement(announcementId) {
+    const url = `${window.location.origin}${window.location.pathname}#announcement-${announcementId}`;
+    const title = 'Campus Announcement';
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            url: url
+        }).catch(console.error);
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+            if (window.campusHive) {
+                window.campusHive.showNotification('Announcement link copied to clipboard!', 'success');
+            }
+        }).catch(() => {
+            if (window.campusHive) {
+                window.campusHive.showNotification('Failed to copy link', 'error');
+            }
+        });
+    }
+}
+
+// Bookmark announcement functionality
+function bookmarkAnnouncement(announcementId) {
+    // This would typically save to local storage or user preferences
+    let bookmarks = JSON.parse(localStorage.getItem('bookmarked_announcements') || '[]');
+    
+    if (!bookmarks.includes(announcementId)) {
+        bookmarks.push(announcementId);
+        localStorage.setItem('bookmarked_announcements', JSON.stringify(bookmarks));
+        
+        if (window.campusHive) {
+            window.campusHive.showNotification('Announcement bookmarked!', 'success');
+        }
+    } else {
+        if (window.campusHive) {
+            window.campusHive.showNotification('Announcement already bookmarked', 'info');
+        }
+    }
+}
+
+// Character counter for content textarea
+document.getElementById('announcement_content').addEventListener('input', function() {
+    const maxLength = 5000;
+    const currentLength = this.value.length;
+    const remaining = maxLength - currentLength;
+    
+    let counterElement = document.getElementById('content-counter');
+    if (!counterElement) {
+        counterElement = document.createElement('div');
+        counterElement.id = 'content-counter';
+        counterElement.className = 'text-xs text-gray-500 mt-1';
+        this.parentNode.appendChild(counterElement);
+    }
+    
+    counterElement.textContent = `${remaining} characters remaining`;
+    
+    if (remaining < 100) {
+        counterElement.className = 'text-xs text-red-500 mt-1';
+    } else {
+        counterElement.className = 'text-xs text-gray-500 mt-1';
+    }
+});
+
+// Priority change handling
+document.getElementById('announcement_priority').addEventListener('change', function() {
+    const modal = this.closest('.modal-content');
+    modal.className = modal.className.replace(/border-l-\w+-500/g, '');
+    
+    if (this.value === 'urgent') {
+        modal.classList.add('border-l-red-500');
+    } else if (this.value === 'high') {
+        modal.classList.add('border-l-orange-500');
+    }
+});
+</script>
+{% endblock %}
